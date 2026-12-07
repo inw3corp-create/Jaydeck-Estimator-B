@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<!--
+  Quotation estimator demo (Version B)
+  (c) 2026 Isala Jayasooriya. All rights reserved.
+  Demo for evaluation only, with sample prices. Not to be copied, reused, modified or redistributed
+  without written permission.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="copyright" content="(c) 2026 Isala Jayasooriya. All rights reserved.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jaydeck estimate widgets - Version B (demo)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Montserrat:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#0a1628;--blue:#1b3f8b;--line:#d9dee7;--mute:#5b6676}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.5 Inter,system-ui,sans-serif;color:#16202f;background:#fff}
+h1,h2,h3,.btn{font-family:Montserrat,Inter,sans-serif}
+[hidden]{display:none!important}
+:focus-visible{outline:3px solid #f0a500;outline-offset:2px}
+.demo-bar{background:#fff3d6;color:#8a5a00;font-size:13px;padding:8px 20px;text-align:center}
+header.top{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:18px 60px;border-bottom:1px solid var(--line)}
+.brand{font:700 30px/1 Georgia,serif;color:var(--blue)}
+.brand small{display:block;font:600 12px Montserrat,sans-serif;letter-spacing:.38em;margin:4px 0 0 34px}
+nav.mock{display:flex;gap:34px;font:500 12px Inter,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:var(--mute)}
+.btn{border:0;border-radius:4px;background:var(--navy);color:#fff;font-weight:700;font-size:13px;letter-spacing:.06em;padding:13px 20px;cursor:pointer;white-space:nowrap}
+.btn:hover{filter:brightness(1.15)}
+.cat{padding:48px 60px 60px}
+.cat .eyebrow{font:500 12px Inter,sans-serif;letter-spacing:.2em;color:var(--blue);text-transform:uppercase;margin:0 0 14px}
+.cat h1{font-weight:800;font-size:clamp(30px,4vw,54px);line-height:1.12;margin:0 0 12px;color:var(--navy)}
+.cat>p{color:#6b7280;max-width:720px;margin:0 0 28px}
+.prod{display:flex;justify-content:space-between;align-items:center;gap:20px;padding:24px 0;border-top:1px solid var(--line)}
+.prod h2{font:700 22px Montserrat,sans-serif;margin:0;color:var(--navy)}
+.prod p{margin:4px 0 0;color:#6b7280;max-width:560px}
+.prod .btn{background:var(--c)}
+/* popup shell */
+.scrim{position:fixed;inset:0;background:rgba(10,22,40,.62);display:none;overflow:auto;padding:24px 12px;z-index:50}
+.scrim.open{display:flex}
+.pop{--bg:#fff;--fg:#16202f;--ac:#1b3f8b;--ln:#d9dee7;--in:#fff;--on:#fff;--rd:8px;--ri:6px;position:relative;background:var(--bg);color:var(--fg);width:100%;max-width:440px;margin:auto;border-radius:var(--rd);box-shadow:0 24px 70px rgba(0,0,0,.4);padding:22px}
+.pop h2{margin:0 34px 4px 0;font:700 20px Montserrat,sans-serif}
+.x{position:absolute;top:12px;right:14px;background:none;border:0;color:inherit;font-size:28px;line-height:1;cursor:pointer}
+.badge{display:inline-block;background:#fff3d6;color:#8a5a00;font:600 11px Inter,sans-serif;padding:2px 7px;border-radius:4px;margin-left:6px;vertical-align:middle}
+.sub{font-size:13px;opacity:.75;margin:2px 0 12px}
+.hint{font-size:12px;opacity:.7;margin:6px 0}
+.l{display:block;font-size:13px;font-weight:600;margin:12px 0 4px}
+input[type=number],select{width:100%;padding:10px;border:1px solid var(--ln);background:var(--in);color:var(--fg);border-radius:var(--ri);font:inherit}
+input[type=range]{width:100%;accent-color:var(--ac);margin:4px 0 8px}
+.ro{display:flex;justify-content:space-between;font-weight:600;font-size:13px;margin-top:10px}
+.chk{display:flex;gap:8px;align-items:center;margin:9px 0;font-size:14px}
+.chk input{width:18px;height:18px;accent-color:var(--ac)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.stp{display:grid;grid-template-columns:38px 1fr 38px;gap:4px;align-items:stretch}
+.stp button{border:1px solid var(--ln);background:var(--in);color:var(--fg);border-radius:var(--ri);font-size:18px;cursor:pointer}
+.stp input{text-align:center}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:6px}
+.cards label{position:relative;display:block;cursor:pointer}
+.cards input{position:absolute;opacity:0;inset:0}
+.cd{display:block;height:100%;border:2px solid var(--ln);border-radius:var(--ri);padding:10px;font-weight:600;font-size:13px}
+.cd small{display:block;font-weight:400;opacity:.7}
+.cd i{display:block;height:34px;border-radius:4px;margin-bottom:8px}
+.cards input:checked+.cd{border-color:var(--ac);background:color-mix(in srgb,var(--ac) 12%,transparent)}
+.cards input:focus-visible+.cd{outline:3px solid #f0a500}
+.res{margin-top:16px;border-top:2px solid var(--ac);padding-top:10px}
+.res div{display:flex;justify-content:space-between;gap:10px;font-size:14px;padding:2px 0}
+.res .g{font:800 22px Montserrat,sans-serif;color:var(--ac);padding-top:8px}
+.res .dt{font-size:12px;opacity:.75}
+.wa{width:100%;margin-top:14px;padding:15px;background:#12803f;color:#fff}
+.note{font-size:12px;opacity:.7;margin:10px 0 0}
+.pager{display:flex;justify-content:space-between;gap:8px;margin-top:14px}
+.bt{background:var(--ac);color:var(--on)}
+/* 1 carpet tiles: sage grid */
+.pop[data-t=tiles]{--bg:#f4f5f1;--fg:#222a25;--ac:#4f7a5a;--ln:#d3d9cf;--rd:14px;--ri:8px}
+.grid{display:grid;gap:2px;background:#cfd6cb;padding:2px;border-radius:6px;margin-top:10px}
+.grid i{aspect-ratio:1;background:var(--tc);display:block}
+.grid i:nth-child(even){filter:brightness(.88)}
+/* 2 wall carpet: burgundy wizard */
+.pop[data-t=wall]{--bg:#fbf5ec;--fg:#3a1c21;--ac:#8c2f3d;--ln:#dcc9b8;--rd:0;--ri:0}
+.pop[data-t=wall] h2{font:700 24px Georgia,serif}
+.steps{display:flex;gap:6px;margin:8px 0 14px}
+.steps b{flex:1;height:4px;background:var(--ln)}
+.steps b.on{background:var(--ac)}
+/* 3 vinyl: warm wood */
+.pop[data-t=vinyl]{--bg:#fffaf3;--fg:#2e2316;--ac:#a85a1f;--ln:#ead9c4;--rd:22px;--ri:14px}
+.pop[data-t=vinyl] .cd i{height:44px;background-image:repeating-linear-gradient(90deg,transparent 0 22px,rgba(0,0,0,.22) 22px 23px),var(--pc)}
+/* 4 blinds: sky */
+.pop[data-t=blinds]{--bg:#eaf4fb;--fg:#0d2b40;--ac:#2a78b0;--ln:#bcd6e8;--rd:26px;--ri:12px}
+.pills{display:flex;flex-wrap:wrap;gap:6px}
+.pills label{position:relative}
+.pills input{position:absolute;opacity:0;inset:0}
+.pills span{display:block;padding:7px 12px;border:1px solid var(--ln);background:var(--in);border-radius:99px;font-size:13px;font-weight:600;cursor:pointer}
+.pills input:checked+span{background:var(--ac);color:#fff;border-color:var(--ac)}
+.pills input:focus-visible+span{outline:3px solid #f0a500}
+#pv{width:100%;height:auto;display:block;background:#dbeaf5;border-radius:14px}
+/* 5 films: dark glass */
+.pop[data-t=films]{--bg:#0e2528;--fg:#e7f6f3;--ac:#3fd0c0;--ln:#2a4b4f;--in:#14353a;--on:#06201e;--rd:6px;--ri:4px}
+.pop[data-t=films] .pills input:checked+span{color:#06201e}
+.panes{margin-top:12px;display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:center}
+.pane{position:relative;height:120px;border-radius:4px;overflow:hidden;background:linear-gradient(180deg,#7fc4e8,#c9e8d0 70%,#6aa36a);border:3px solid #cfe3e6}
+.pane em{position:absolute;inset:0}
+.cap{font-size:12px;text-align:center;opacity:.8;margin-top:4px}
+/* 6 matting: industrial */
+.pop[data-t=mat]{--bg:#161616;--fg:#fff;--ac:#ffc400;--ln:#4a4a4a;--in:#222;--on:#111;--rd:0;--ri:0;border-top:10px solid #ffc400}
+.pop[data-t=mat] h2{font-weight:800;font-size:22px}
+.pop[data-t=mat] .cd{border-width:3px}
+.pre{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.pre button{padding:10px 4px;background:#222;color:#fff;border:2px solid #4a4a4a;font:700 12px Montserrat,sans-serif;cursor:pointer}
+.pre button:hover{border-color:#ffc400}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--navy);color:#fff;padding:10px 16px;border-radius:4px;font-size:14px;display:none;z-index:99}
+@media(max-width:900px){header.top{padding:14px 20px}header.top nav{display:none}.cat{padding:32px 20px}.prod{flex-direction:column;align-items:flex-start}}
+@media(max-width:420px){.two{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+footer.legal{padding:22px 60px;border-top:1px solid #d9dee7;font-size:12px;color:#5b6676}@media(max-width:900px){footer.legal{padding:18px 20px}}
+</style>
+</head>
+<body>
+<div class="demo-bar">Demo concept only, not the live Jaydeck website. All prices shown are SAMPLE figures.</div>
+<header class="top">
+  <div class="brand">JAYDECK<small>INTERIORS</small></div>
+  <nav class="mock" aria-label="Demo navigation"><span>Home</span><span style="color:#0a1628;font-weight:600">Products</span><span>Services</span><span>Projects</span><span>About</span><span>Contact</span></nav>
+  <button class="btn" type="button">WHATSAPP US</button>
+</header>
+<main class="cat">
+  <p class="eyebrow">Version B &middot; one widget per product page</p>
+  <h1>Products engineered for traffic, comfort &amp; finish.</h1>
+  <p>On the real site, each button below would sit on its own product page. Each widget is built around how that product is measured and chosen.</p>
+  <section class="prod" style="--c:#4f7a5a"><div><h2>Carpet Tiles</h2><p>Carpet tiles in a wide range of colourways.</p></div><button class="btn" data-open="tiles">GET AN ESTIMATE</button></section>
+  <section class="prod" style="--c:#8c2f3d"><div><h2>Wall to Wall Carpet</h2><p>Loop pile and broadloom carpet, fitted across the floor.</p></div><button class="btn" data-open="wall">GET AN ESTIMATE</button></section>
+  <section class="prod" style="--c:#a85a1f"><div><h2>Vinyl Planks</h2><p>Vinyl plank and HDF laminated flooring.</p></div><button class="btn" data-open="vinyl">GET AN ESTIMATE</button></section>
+  <section class="prod" style="--c:#2a78b0"><div><h2>Roller Blinds</h2><p>Roller, zebra and PVC vertical blinds.</p></div><button class="btn" data-open="blinds">GET AN ESTIMATE</button></section>
+  <section class="prod" style="--c:#14707a"><div><h2>Window Films</h2><p>Sand blast stickers, frosted and heat control films.</p></div><button class="btn" data-open="films">GET AN ESTIMATE</button></section>
+  <section class="prod" style="--c:#111"><div><h2>PVC Coil Matting</h2><p>Entrance matting that holds back dirt and water.</p></div><button class="btn" data-open="mat">GET AN ESTIMATE</button></section>
+</main>
+
+<footer class="legal">&copy; 2026 Isala Jayasooriya. All rights reserved. Demo for evaluation only, with sample prices. Not to be copied, reused or redistributed without written permission.</footer>
+
+<div class="scrim" id="scrim" role="dialog" aria-modal="true" aria-labelledby="ttl">
+  <div class="pop" id="pop">
+    <button class="x" id="close" aria-label="Close">&times;</button>
+    <h2><span id="ttl"></span><span class="badge">Sample prices</span></h2>
+    <div id="body"></div>
+    <div id="out"></div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ============ CONFIG: edit every price here ============ */
+const CONFIG={
+  currency:"LKR",
+  whatsappNumber:"94773686117",  // digits only, country code first. Use your own number while testing.
+  whatsappGreeting:"Hello Jaydeck, I would like to confirm this quote:",
+  sampleNotice:true,
+  taxRate:0, taxLabel:"Tax",
+  delivery:[{label:"Colombo area",fee:3500},{label:"Outside Colombo",fee:8500},{label:"Customer collects",fee:0}],
+  note:"Preliminary estimate only. Final price is confirmed after a site measurement.",
+  p:{
+    tiles:{name:"Carpet Tiles",tile:0.5,waste:10,inst:600,options:[
+      {n:"Standard loop pile",r:4200,c:"#9db39f"},{n:"Executive pinstripe",r:5600,c:"#2b3a55"},
+      {n:"Biophilic sage & slate",r:5200,c:"#6f7f86"},{n:"Herringbone taupe",r:6100,c:"#a58f78"}]},
+    wall:{name:"Wall to Wall Carpet",waste:8,inst:500,under:450,options:[
+      {n:"Commercial loop pile",r:3200,d:"Hard-wearing, ideal for offices"},{n:"Broadloom",r:2800,d:"Softer feel, plain colours"}]},
+    vinyl:{name:"Vinyl Planks",waste:8,inst:550,skirt:650,options:[
+      {n:"Vinyl plank",r:3800,c:"#c9a27a"},{n:"HDF laminate",r:4400,c:"#d8c4a0"},
+      {n:"LVT wood-grain",r:5200,c:"#9a6b45"},{n:"SPC rigid core",r:6000,c:"#7d8b94"}]},
+    blinds:{name:"Roller Blinds",min:1.0,inst:800,options:[
+      {n:"Roller",r:6500},{n:"Zebra",r:8800},{n:"PVC vertical",r:5200},{n:"Solar screen",r:9800}]},
+    films:{name:"Window Films",min:0.5,inst:400,options:[
+      {n:"Sand blast",r:2800},{n:"Frosted privacy",r:3200},{n:"Heat control",r:4800}]},
+    mat:{name:"PVC Coil Matting",waste:5,inst:350,edge:900,options:[
+      {n:"Standard PVC coil",r:7500,d:"General entrances"},{n:"Heavy-duty spaghetti",r:9800,d:"High traffic"}]}
+  }
+};
+/* ============ end CONFIG ============ */
+
+const $=s=>document.querySelector(s),P=CONFIG.p;
+const fmt=n=>CONFIG.currency+" "+Math.round(n).toLocaleString("en-US");
+const num=v=>{const x=parseFloat(v);return isFinite(x)&&x>0?x:0};
+const mk=(detail,lines)=>({detail,lines,total:lines.reduce((a,l)=>a+l.a,0)});
+const stp=(id,lab,v,st)=>`<div><label class="l" for="${id}">${lab}</label><div class="stp"><button type="button" aria-label="Decrease" data-st="${id},${-st}">&minus;</button><input id="${id}" data-s="${id}" type="number" min="0" step="any" inputmode="decimal" value="${v}"><button type="button" aria-label="Increase" data-st="${id},${st}">+</button></div></div>`;
+const rng=(id,lab,min,max,st,v,u)=>`<div class="ro"><label for="${id}">${lab}</label><output id="o_${id}"></output></div><input type="range" id="${id}" data-s="${id}" data-u="${u}" min="${min}" max="${max}" step="${st}" value="${v}">`;
+const chk=(id,lab,on)=>`<label class="chk"><input type="checkbox" data-s="${id}" ${on?"checked":""}> ${lab}</label>`;
+const cards=(k,fn)=>`<div class="cards">${P[k].options.map((o,i)=>`<label><input type="radio" name="o" data-s="o" value="${i}" ${i?"":"checked"}><span class="cd">${fn(o)}</span></label>`).join("")}</div>`;
+const pills=k=>`<div class="pills" role="radiogroup">${P[k].options.map((o,i)=>`<label><input type="radio" name="o" data-s="o" value="${i}" ${i?"":"checked"}><span>${o.n}</span></label>`).join("")}</div>`;
+const opt=(k,s)=>P[k].options[+s.o||0];
+
+const W={
+ /* 1. Carpet tiles: colour swatches + live tile grid */
+ tiles:{title:"Carpet Tiles",
+  html:()=>`<p class="sub">Pick a colourway, set the room size and watch the tiles fill the floor.</p>
+   ${cards("tiles",o=>`<i style="background:${o.c}"></i>${o.n}<small>${fmt(o.r)}/m²</small>`)}
+   <div class="two">${stp("l","Length (m)",5,0.5)}${stp("w","Width (m)",4,0.5)}</div>
+   <div id="grid" class="grid" aria-hidden="true"></div><p class="hint" id="gh"></p>${chk("ins","Include installation",1)}`,
+  after:s=>{const p=P.tiles,l=num(s.l),w=num(s.w),g=$("#grid");if(!l||!w){g.innerHTML="";$("#gh").textContent="";return}
+   let c=Math.ceil(l/p.tile),r=Math.ceil(w/p.tile);const f=Math.max(1,Math.ceil(Math.sqrt(c*r/400)));c=Math.ceil(c/f);r=Math.ceil(r/f);
+   g.style.gridTemplateColumns=`repeat(${c},1fr)`;g.style.setProperty("--tc",opt("tiles",s).c);g.innerHTML="<i></i>".repeat(c*r);
+   $("#gh").textContent=`${p.tile*100} × ${p.tile*100} cm tiles${f>1?" (preview simplified)":""}`},
+  calc:s=>{const p=P.tiles,o=opt("tiles",s),l=num(s.l),w=num(s.w);if(!l||!w)return null;const t=p.tile,n=Math.ceil(l*w*(1+p.waste/100)/(t*t));
+   const L=[{n:`Tiles (${n} incl. ${p.waste}% waste)`,a:n*t*t*o.r}];if(s.ins)L.push({n:"Installation",a:l*w*p.inst});
+   return mk(`${o.n} · ${l} × ${w} m · ${n} tiles`,L)}},
+
+ /* 2. Wall to wall carpet: 3-step wizard */
+ wall:{title:"Wall to Wall Carpet",wiz:3,
+  html:()=>`<div class="steps" aria-hidden="true"><b class="on"></b><b></b><b></b></div>
+   <div class="pg"><p class="sub">Step 1 of 3: choose your carpet</p>${cards("wall",o=>`${o.n}<small>${o.d}</small><small>${fmt(o.r)}/m²</small>`)}</div>
+   <div class="pg"><p class="sub">Step 2 of 3: how big is the floor?</p>${rng("l","Length",1,40,0.5,8," m")}${rng("w","Width",1,40,0.5,6," m")}</div>
+   <div class="pg"><p class="sub">Step 3 of 3: extras</p>${chk("under","Add underlay",0)}${chk("ins","Include installation",1)}<p class="hint">Your estimate is shown below.</p></div>
+   <div class="pager"><button type="button" class="btn bt" data-go="-1">BACK</button><button type="button" class="btn bt" data-go="1">NEXT</button></div>`,
+  calc:s=>{const p=P.wall,o=opt("wall",s),l=num(s.l),w=num(s.w),a=l*w;if(!a)return null;
+   const L=[{n:`Carpet (${a} m² + ${p.waste}% waste)`,a:a*(1+p.waste/100)*o.r}];if(s.under)L.push({n:"Underlay",a:a*p.under});if(s.ins)L.push({n:"Installation",a:a*p.inst});
+   return mk(`${o.n} · ${l} × ${w} m`,L)}},
+
+ /* 3. Vinyl planks: plank cards + one area slider */
+ vinyl:{title:"Vinyl Planks",
+  html:()=>`<p class="sub">Choose a flooring, then slide to your floor area.</p>
+   ${cards("vinyl",o=>`<i style="--pc:${o.c}"></i>${o.n}<small>${fmt(o.r)}/m²</small>`)}
+   ${rng("a","Floor area",5,300,1,40," m²")}${chk("sk","Add skirting",1)}${chk("ins","Include installation",1)}`,
+  calc:s=>{const p=P.vinyl,o=opt("vinyl",s),a=num(s.a);if(!a)return null;
+   const L=[{n:`Planks (${a} m² + ${p.waste}% waste)`,a:a*(1+p.waste/100)*o.r}];
+   if(s.sk)L.push({n:"Skirting",a:4*Math.sqrt(a)*p.skirt});if(s.ins)L.push({n:"Installation",a:a*p.inst});
+   return mk(`${o.n} · ${a} m²`,L)}},
+
+ /* 4. Roller blinds: drawn window preview */
+ blinds:{title:"Roller Blinds",
+  html:()=>`<svg id="pv" viewBox="0 0 200 130" role="img" aria-label="Blind preview"></svg>
+   <label class="l">Blind type</label>${pills("blinds")}
+   ${rng("w","Window width",0.4,4,0.05,1.5," m")}${rng("h","Window height",0.5,3.5,0.05,1.2," m")}
+   <div class="two">${stp("q","Quantity",1,1)}<div></div></div>${chk("ins","Include fitting",1)}`,
+  after:s=>{const w=num(s.w),h=num(s.h);if(!w||!h)return;const pw=w/4*180,ph=h/3.5*105,x=100-pw/2,y=12+(105-ph)/2,i=+s.o||0;
+   const fill=["#e9e2d3","url(#zb)","url(#vt)","#8f969c"][i];
+   $("#pv").innerHTML=`<defs><pattern id="zb" width="8" height="8" patternUnits="userSpaceOnUse"><rect width="8" height="4" fill="#e9e2d3"/><rect y="4" width="8" height="4" fill="#b9c7d0"/></pattern><pattern id="vt" width="7" height="8" patternUnits="userSpaceOnUse"><rect width="5" height="8" fill="#d8d2c4"/></pattern></defs>
+   <rect x="${x}" y="${y}" width="${pw}" height="${ph}" fill="#bfe0f3" stroke="#fff" stroke-width="4"/>
+   <rect x="${x}" y="${y}" width="${pw}" height="${ph*(i===2?0.9:0.6)}" fill="${fill}" opacity="${i===3?.85:1}"/>
+   <rect x="${x}" y="${y-3}" width="${pw}" height="5" fill="#6d7a84"/>`},
+  calc:s=>{const p=P.blinds,o=opt("blinds",s),w=num(s.w),h=num(s.h),q=Math.max(1,Math.round(num(s.q))||1);if(!w||!h)return null;
+   const each=Math.max(w*h,p.min),L=[{n:`${o.n} (${(each*q).toFixed(2)} m²)`,a:each*q*o.r}];if(s.ins)L.push({n:"Fitting",a:q*p.inst});
+   return mk(`${o.n} · ${w} × ${h} m × ${q}${w*h<p.min?" (min size applied)":""}`,L)}},
+
+ /* 5. Window films: before/after panes */
+ films:{title:"Window Films",
+  html:()=>`<div class="panes"><div><div class="pane"></div><div class="cap">Without film</div></div><div><div class="pane"><em id="fm"></em></div><div class="cap" id="fc">With film</div></div></div>
+   <label class="l">Film type</label>${pills("films")}
+   <div class="two">${stp("w","Glass width (m)",1.2,0.1)}${stp("h","Glass height (m)",2,0.1)}</div>
+   <div class="two">${stp("q","Panes",1,1)}<div></div></div>${chk("ins","Include installation",1)}`,
+  after:s=>{const i=+s.o||0;$("#fm").style.background=["rgba(255,255,255,.9)","rgba(255,255,255,.65)","linear-gradient(135deg,rgba(190,200,210,.85),rgba(120,135,150,.8))"][i];
+   $("#fc").textContent="With "+P.films.options[i].n.toLowerCase()}, 
+  calc:s=>{const p=P.films,o=opt("films",s),w=num(s.w),h=num(s.h),q=Math.max(1,Math.round(num(s.q))||1);if(!w||!h)return null;
+   const each=Math.max(w*h,p.min),a=each*q,L=[{n:`${o.n} (${a.toFixed(2)} m²)`,a:a*o.r}];if(s.ins)L.push({n:"Installation",a:a*p.inst});
+   return mk(`${o.n} · ${w} × ${h} m × ${q}${w*h<p.min?" (min size applied)":""}`,L)}},
+
+ /* 6. PVC matting: presets, bold industrial */
+ mat:{title:"PVC Coil Matting",
+  html:()=>`<p class="sub">Pick a doorway size or enter your own.</p>
+   <div class="pre"><button type="button" data-pre="1,0.6">Single door<br>1 × 0.6 m</button><button type="button" data-pre="1.8,0.9">Double door<br>1.8 × 0.9 m</button><button type="button" data-pre="3,1.2">Lobby<br>3 × 1.2 m</button></div>
+   <div class="two">${stp("l","Length (m)",1,0.1)}${stp("w","Width (m)",0.6,0.1)}</div>
+   <label class="l">Matting grade</label>${cards("mat",o=>`${o.n}<small>${o.d}</small><small>${fmt(o.r)}/m²</small>`)}
+   ${chk("edge","Add edging trim",1)}${chk("ins","Include installation",1)}`,
+  calc:s=>{const p=P.mat,o=opt("mat",s),l=num(s.l),w=num(s.w),a=l*w;if(!a)return null;
+   const L=[{n:`Matting (${a.toFixed(2)} m² + ${p.waste}% waste)`,a:a*(1+p.waste/100)*o.r}];
+   if(s.edge)L.push({n:"Edging trim",a:2*(l+w)*p.edge});if(s.ins)L.push({n:"Installation",a:a*p.inst});
+   return mk(`${o.n} · ${l} × ${w} m`,L)}}
+};
+
+let cur,s={},del=0,last=null,step=0;
+const pop=$("#pop"),scrim=$("#scrim");
+function toast(t){const e=$("#toast");e.textContent=t;e.style.display="block";setTimeout(()=>e.style.display="none",1800)}
+function openW(k){cur=k;step=0;pop.dataset.t=k;$("#ttl").textContent=W[k].title;$("#body").innerHTML=W[k].html();
+  scrim.classList.add("open");document.body.style.overflow="hidden";showPg();sync();$("#close").focus()}
+function closeW(){scrim.classList.remove("open");document.body.style.overflow="";const b=document.querySelector(`[data-open=${cur}]`);b&&b.focus()}
+function showPg(){const w=W[cur];if(!w.wiz){$("#out").hidden=false;return}
+  document.querySelectorAll(".pg").forEach((e,i)=>e.hidden=i!==step);
+  document.querySelectorAll(".steps b").forEach((e,i)=>e.classList.toggle("on",i<=step));
+  const b=document.querySelectorAll("[data-go]");b[0].hidden=step===0;b[1].hidden=step===w.wiz-1;$("#out").hidden=step!==w.wiz-1}
+function sync(){s={};document.querySelectorAll("#body [data-s]").forEach(e=>{const k=e.dataset.s;
+  if(e.type==="radio"){if(e.checked)s[k]=e.value}else if(e.type==="checkbox")s[k]=e.checked;else s[k]=e.value;
+  if(e.type==="range"){const o=$("#o_"+e.id);if(o)o.textContent=e.value+(e.dataset.u||"")}});
+  W[cur].after&&W[cur].after(s);render(W[cur].calc(s))}
+function render(r){const o=$("#out");last=null;
+  if(!r){o.innerHTML='<p class="hint">Enter your measurements to see the estimate.</p>';return}
+  const d=CONFIG.delivery[del],tax=(r.total+d.fee)*CONFIG.taxRate,g=r.total+d.fee+tax;last={r,d,tax,g};
+  o.innerHTML=`<div class="res"><div class="dt">${r.detail}</div>${r.lines.map(l=>`<div><span>${l.n}</span><span>${fmt(l.a)}</span></div>`).join("")}
+   <div><span>Delivery</span><span>${fmt(d.fee)}</span></div>${CONFIG.taxRate>0?`<div><span>${CONFIG.taxLabel}</span><span>${fmt(tax)}</span></div>`:""}
+   <div class="g"><span>Total</span><span>${fmt(g)}</span></div></div>
+   <label class="l" for="dsel">Delivery</label><select id="dsel">${CONFIG.delivery.map((x,i)=>`<option value="${i}" ${i===del?"selected":""}>${x.label} (${fmt(x.fee)})</option>`).join("")}</select>
+   <button type="button" class="btn wa" id="wa">CONFIRM QUOTE ON WHATSAPP</button>
+   <p class="note">${CONFIG.note}${CONFIG.sampleNotice?" Prices shown are sample figures.":""}</p>`}
+function sendWA(){if(!last)return;const {r,d,tax,g}=last;let m=CONFIG.whatsappGreeting+"\n";if(CONFIG.sampleNotice)m+="(DEMO - SAMPLE PRICES ONLY)\n";
+  m+=`\n${W[cur].title}: ${r.detail}\n`;r.lines.forEach(l=>m+=`   ${l.n}: ${fmt(l.a)}\n`);m+=`Delivery (${d.label}): ${fmt(d.fee)}\n`;
+  if(CONFIG.taxRate>0)m+=`${CONFIG.taxLabel}: ${fmt(tax)}\n`;m+=`TOTAL: ${fmt(g)}\n\n${CONFIG.note}`;
+  const a=document.createElement("a");a.href="https://wa.me/"+CONFIG.whatsappNumber+"?text="+encodeURIComponent(m);a.target="_blank";a.rel="noopener";
+  document.body.appendChild(a);a.click();a.remove();toast("Opening WhatsApp...")}
+
+document.querySelectorAll("[data-open]").forEach(b=>b.onclick=()=>openW(b.dataset.open));
+$("#close").onclick=closeW;
+scrim.addEventListener("click",e=>{if(e.target===scrim)closeW()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeW()});
+pop.addEventListener("input",e=>{if(e.target.id==="dsel")return;sync()});
+pop.addEventListener("change",e=>{if(e.target.id==="dsel"){del=+e.target.value;render(last?last.r:null)}});
+pop.addEventListener("click",e=>{const t=e.target.closest("button");if(!t)return;
+  if(t.dataset.st){const [id,d]=t.dataset.st.split(","),el=$("#"+id),mn=id==="q"?1:0.1;el.value=Math.max(mn,Math.round((num(el.value)+ +d)*100)/100);sync()}
+  else if(t.dataset.pre){const [l,w]=t.dataset.pre.split(",");$("#l").value=l;$("#w").value=w;sync()}
+  else if(t.dataset.go){step=Math.max(0,Math.min(W[cur].wiz-1,step+ +t.dataset.go));showPg()}
+  else if(t.id==="wa")sendWA()});
+</script>
+</body>
+</html>
